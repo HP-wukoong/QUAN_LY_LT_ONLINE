@@ -1,6 +1,15 @@
 LỊCH SỬ PHIÊN BẢN – QUẢN LÝ HỌC ONLINE Ô TÔ
 (Phiên bản đang chạy hiện ở góc trái trên cùng của tool.)
 
+v1.6 – 27/11/2026
+  + Tab "💾 Bộ nhớ": dung lượng tool trên ổ cứng (thanh màu 3 loại), dung lượng từng mục: chương trình, từng bảng dữ liệu,
+    sao lưu, thùng rác, code cũ, file tạm, bộ đệm; sức khỏe CSDL (kiểm tra toàn vẹn) và dung lượng ổ đĩa còn trống.
+  + Phân loại: 🔒 Bắt buộc giữ (không cho xóa) · 🛡 Nên giữ · 🧹 Dọn được.
+  + Dọn rác: thùng rác sao lưu, bản code của các lần cập nhật cũ (giữ bản gần nhất), bộ đệm Python, file tạm,
+    dữ liệu hoàn tác cũ (chỉ lần nạp gần nhất còn hoàn tác được), thu gọn CSDL (VACUUM), bộ đệm xem trước.
+    Trước khi đụng CSDL tự tạo bản sao lưu "truoc_don_dep", sau khi dọn kiểm tra toàn vẹn.
+  * Chặn hoàn tác lần nạp khi dữ liệu hoàn tác đã bị dọn (trước đây có thể hoàn tác dở dang).
+
 v1.5.1 – 17/11/2026
   * Sửa: tự cập nhật khi bấm F5 chưa chạy ở bản 1.5.
 

@@ -131,6 +131,15 @@ svg text{font-size:10px;fill:#667085}
 tr.treo td{background:#f6f3ff}
 .t5{background:#ede7fb;color:#5b3fb5}
 .btn.ib{padding:1px 6px;font-size:12px;margin-left:3px}
+.stk{display:flex;gap:2px;height:30px;border-radius:8px;overflow:hidden;background:var(--chip)}
+.stk div{height:100%;min-width:3px;cursor:help}
+.stk div:first-child{border-radius:6px 0 0 6px}.stk div:last-child{border-radius:0 6px 6px 0}
+.lg{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:13px}
+.lg span{display:inline-flex;align-items:center;gap:6px}
+.lg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.m-giu{background:#fde8e7;color:#a50e0e}.m-nen{background:#e8f0fe;color:#174ea6}.m-don{background:#e6f4ea;color:#137333}
+.mbar{height:8px;border-radius:4px;background:var(--chip);width:120px;display:inline-block;vertical-align:middle;overflow:hidden}
+.mbar i{display:block;height:100%;border-radius:4px}
 .upd{background:#ffd166;color:#3a2a00;border-radius:12px;padding:2px 9px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
 #phiGv td:last-child,#baoGv td:last-child,#traNth td:last-child{white-space:normal}
 #phiGv td:last-child .btn,#baoGv td:last-child .btn{margin:2px 0}
@@ -146,6 +155,7 @@ tr.treo td{background:#f6f3ff}
     <button data-t="tk">Thống kê & Tiền</button>
     <button data-t="dm">Giáo viên / Người chạy</button>
     <button data-t="cd">Cài đặt & Sao lưu</button>
+    <button data-t="bn">💾 Bộ nhớ</button>
   </nav>
   <span class="upd" id="updBadge" style="display:none" title="Có phiên bản mới – bấm để cập nhật"></span>
   <span id="clock"></span>
@@ -272,6 +282,22 @@ tr.treo td{background:#f6f3ff}
   </div>
 </section>
 
+<!-- ============ BỘ NHỚ ============ -->
+<section class="tab" id="t-bn">
+  <div class="grid kpis" id="bnKpi"></div>
+  <div class="card" style="margin-top:14px">
+    <h2>📊 Dung lượng tool đang dùng <span class="sub" id="bnSub"></span><span class="ti" data-tip="Tổng dung lượng thư mục tool trên ổ cứng, chia 3 loại. 🔒 Bắt buộc giữ: xóa là hỏng tool hoặc mất dữ liệu. 🛡 Nên giữ: có ích, không phải rác. 🧹 Dọn được: rác an toàn, tool tự tạo lại hoặc không cần nữa."></span>
+      <span style="flex:1"></span><button class="btn sm" id="bnReload">↻ Quét lại</button></h2>
+    <div class="stk" id="bnStack"></div>
+    <div class="lg"><span><i style="background:#c5221f"></i>🔒 Bắt buộc giữ <b id="bnG"></b></span><span><i style="background:#1a73e8"></i>🛡 Nên giữ <b id="bnN"></b></span><span><i style="background:#1e8e3e"></i>🧹 Dọn được <b id="bnD"></b></span></div>
+  </div>
+  <div class="card">
+    <h2>🧹 Chi tiết & dọn dẹp <span class="sub">tích các mục 🧹 rồi bấm Dọn – mục 🔒 không cho xóa</span></h2>
+    <div class="row" style="margin-bottom:8px"><button class="btn" id="bnPickAll">☑ Chọn tất cả mục dọn được</button><button class="btn ok" id="bnClean">🧹 Dọn các mục đã chọn</button><span class="ti" data-tip="Trước khi đụng tới CSDL (xóa dữ liệu hoàn tác cũ, thu gọn), tool tự tạo bản sao lưu 'truoc_don_dep' và kiểm tra toàn vẹn sau khi dọn. Không bao giờ xóa học viên, tiến độ, giáo viên, cài đặt hay các bản sao lưu đang giữ."></span><span class="small muted" id="bnPickInfo"></span></div>
+    <div id="bnTable"></div>
+  </div>
+</section>
+
 <!-- ============ CÀI ĐẶT ============ -->
 <section class="tab" id="t-cd">
   <div class="two">
@@ -378,7 +404,7 @@ function promptBox(title, val, ph){ return new Promise(res => { modal(`<h3>${esc
 // ---------------- điều hướng
 $$("#nav button").forEach(b => b.onclick = () => showTab(b.dataset.t));
 function showTab(t){ $$("#nav button").forEach(x=>x.classList.toggle("on", x.dataset.t===t)); $$(".tab").forEach(x=>x.classList.toggle("on", x.id==="t-"+t));
-  if(t==="tk") loadStats(); if(t==="nap") loadImports(); if(t==="cd") loadSettingsTab(); if(t==="dm") renderCats(); try{localStorage.setItem("hoTab",t)}catch(e){} }
+  if(t==="tk") loadStats(); if(t==="nap") loadImports(); if(t==="cd") loadSettingsTab(); if(t==="dm") renderCats(); if(t==="bn") loadStorage(); try{localStorage.setItem("hoTab",t)}catch(e){} }
 setInterval(()=>{ const d=new Date(); $("#clock").textContent = d.toLocaleDateString("vi-VN",{weekday:"short",day:"2-digit",month:"2-digit",year:"numeric"})+" "+d.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"}); }, 1000);
 
 // ---------------- tải dữ liệu (1 lần gọi, mọi con số dùng chung 1 nguồn)
@@ -890,7 +916,7 @@ function renderPreview(p){
 }
 async function loadImports(){
   const L = await safe(()=>api("/api/imports")) || [];
-  const lastRep = L.find(i=>i.loai==="report" && !i.undone);
+  let lastRep = L.find(i=>i.loai==="report" && !i.undone); if(lastRep && !lastRep.co_undo && (lastRep.so_khop||lastRep.so_them)) lastRep = null;
   $("#imps").innerHTML = L.length ? `<div class="tbl" style="max-height:40vh"><table><thead><tr><th>Thời gian nạp</th><th>File</th><th>Loại</th><th>Khóa</th><th>Ngày lọc</th><th class="num">Dòng</th><th class="num">Cập nhật</th><th class="num">Thêm</th><th class="num">→ Xong</th><th>Ghi chú</th><th></th></tr></thead><tbody>${L.map(i=>`<tr style="${i.undone?"opacity:.5":""}"><td class="small">${esc(i.created_at)}</td><td>${esc(i.ten_file)}</td><td>${i.loai==="report"?"Tiến độ":"File QL"}</td><td>${esc(i.khoa||"")}</td><td>${dmy(i.ngay_loc)}</td><td class="num">${i.so_dong??""}</td><td class="num">${i.so_khop??""}</td><td class="num">${i.so_them??""}</td><td class="num">${i.so_xong??""}</td><td class="small wrap">${esc(i.ghi_chu||"")}</td><td>${lastRep&&i.id===lastRep.id?`<button class="btn sm bad" data-u="${i.id}">↶ Hoàn tác</button>`:""}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">Chưa nạp file nào</div>`;
   $$("#imps [data-u]").forEach(b=>b.onclick=async()=>{ if(await confirmBox("Hoàn tác lần nạp này? Tiến độ, trạng thái của các HV trong file trở về như trước khi nạp; HV thêm mới từ file sẽ bị bỏ.")) busy(b, async()=>{ const r = await api("/api/import/undo",{id:+b.dataset.u}); toast(`Đã hoàn tác ${r.so} HV`); await loadAll(); loadImports(); }); });
 }
@@ -982,6 +1008,47 @@ $("#showTrash").onclick = () => safe(async()=>{ const T = await api("/api/studen
   $("#trash").innerHTML = T.length ? `<div class="tbl" style="max-height:30vh;margin-top:8px"><table><tbody>${T.map(s=>`<tr><td>${esc(s.ho_ten)}</td><td>${esc(s.cccd)}</td><td>${esc(s.khoa)}</td><td><button class="btn sm" data-r="${s.id}">Khôi phục</button> <button class="btn sm bad" data-p="${s.id}">Xóa hẳn</button></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">Thùng rác trống</div>`;
   $$("#trash [data-r]").forEach(b=>b.onclick=()=>safe(async()=>{ await api("/api/students/delete",{ids:[+b.dataset.r],restore:1}); toast("Đã khôi phục"); await loadAll(); $("#showTrash").click(); }));
   $$("#trash [data-p]").forEach(b=>b.onclick=async()=>{ if(await confirmBox("Xóa VĨNH VIỄN học viên này cùng toàn bộ lịch sử tiến độ? Không hoàn tác được (trừ khi khôi phục bản sao lưu).")) safe(async()=>{ await api("/api/students/purge",{ids:[+b.dataset.p]}); toast("Đã xóa hẳn"); $("#showTrash").click(); }); }); });
+
+// ---------------- bộ nhớ
+const MUC = {giu:{c:"#c5221f",t:"🔒 Bắt buộc giữ"}, nen:{c:"#1a73e8",t:"🛡 Nên giữ"}, don:{c:"#1e8e3e",t:"🧹 Dọn được"}};
+const fsz = b => { b=+b||0; if(b<1024) return b+" B"; if(b<1048576) return (b/1024).toFixed(1)+" KB"; if(b<1073741824) return (b/1048576).toFixed(1)+" MB"; return (b/1073741824).toFixed(2)+" GB"; };
+let BN = null;
+async function loadStorage(){ BN = await safe(()=>api("/api/storage")); if(BN) renderStorage(); }
+function renderStorage(){
+  const R = BN, T = R.tong, tot = R.tong_disk||1, d = R.disk;
+  const donSz = R.items.filter(i=>i.muc==="don"&&i.action).reduce((a,i)=>a+i.size,0);
+  $("#bnKpi").innerHTML = [
+    ["Tool đang dùng", fsz(R.tong_disk), "trên ổ cứng"],
+    ["Có thể dọn", fsz(donSz), donSz>0?"rác an toàn":"✔ sạch sẽ", donSz>1048576],
+    ["Sức khỏe CSDL", R.quick_check==="ok"?"✔ Tốt":"⚠ Lỗi", R.quick_check==="ok"?"kiểm tra toàn vẹn đạt":"hãy khôi phục bản sao lưu", R.quick_check!=="ok"],
+    ["File dữ liệu chính", fsz(R.db_file), "data\\hoc_online.db"],
+    ["Ổ đĩa còn trống", fsz(d.free), "/ "+fsz(d.total)+" ("+Math.round((d.total-d.free)*100/d.total)+"% đã dùng)", d.free/d.total<0.1],
+  ].map(k=>`<div class="kpi ${k[3]?"red":""}" style="cursor:default"><div class="l">${k[0]}</div><div class="n" style="font-size:22px">${k[1]}</div><div class="s">${esc(k[2])}</div></div>`).join("");
+  $("#bnSub").textContent = "quét lúc "+R.checked;
+  $("#bnStack").innerHTML = ["giu","nen","don"].filter(m=>T[m]>0).map(m=>`<div style="flex:${T[m]};background:${MUC[m].c}" title="${MUC[m].t}: ${fsz(T[m])} (${Math.round(T[m]*100/tot)}%)"></div>`).join("");
+  $("#bnG").textContent = fsz(T.giu); $("#bnN").textContent = fsz(T.nen); $("#bnD").textContent = fsz(T.don);
+  const groups = [...new Set(R.items.map(i=>i.nhom))], mx = Math.max(...R.items.map(i=>i.size),1);
+  $("#bnTable").innerHTML = groups.map(g=>`<h3 style="font-size:14px;margin:12px 0 6px;color:var(--pri)">${esc(g)}</h3><div class="tbl" style="max-height:none"><table style="table-layout:fixed"><colgroup><col style="width:40px"><col><col style="width:150px"><col style="width:100px"><col style="width:110px"><col style="width:150px"></colgroup><thead><tr><th style="width:34px"></th><th>Mục</th><th>Loại</th><th class="num">Số lượng</th><th class="num">Dung lượng</th><th></th></tr></thead><tbody>${
+    R.items.filter(i=>i.nhom===g).map(i=>{ const can = i.muc==="don" && i.action && (i.size>0 || (i.so||0)>0);
+      return `<tr><td>${can?`<input type="checkbox" class="chk bnc" value="${esc(i.action)}" data-size="${i.size}">`:(i.muc==="giu"?'<span title="Không được xóa">🔒</span>':"")}</td>
+      <td class="wrap"><b>${esc(i.ten)}</b><div class="small muted">${esc(i.mo_ta)}</div></td>
+      <td><span class="tag m-${i.muc}">${MUC[i.muc].t}</span></td>
+      <td class="num">${i.so==null?"":i.so.toLocaleString("vi-VN")}</td>
+      <td class="num"><b>${fsz(i.size)}</b></td>
+      <td><span class="mbar"><i style="width:${Math.max(i.size?2:0,i.size*100/mx)}%;background:${MUC[i.muc].c}"></i></span></td></tr>`; }).join("")}</tbody></table></div>`).join("") +
+    (R.db_exact?"":'<div class="small muted" style="margin-top:6px">* Dung lượng từng bảng trong CSDL là ước tính.</div>');
+  $$(".bnc").forEach(c=>c.onchange=updPick); updPick();
+}
+function updPick(){ const C = $$(".bnc").filter(c=>c.checked); $("#bnPickInfo").textContent = C.length? `Đã chọn ${C.length} mục · khoảng ${fsz(C.reduce((a,c)=>a+(+c.dataset.size),0))}` : ""; $("#bnClean").disabled = !C.length; }
+$("#bnReload").onclick = () => busy($("#bnReload"), loadStorage);
+$("#bnPickAll").onclick = () => { $$(".bnc").forEach(c=>c.checked=true); updPick(); };
+$("#bnClean").onclick = async () => {
+  const C = $$(".bnc").filter(c=>c.checked); if(!C.length) return;
+  const names = C.map(c=>c.closest("tr").querySelector("b").textContent);
+  if(!(await confirmBox(`Dọn ${C.length} mục sau?<ul>${names.map(n=>"<li>"+esc(n)+"</li>").join("")}</ul><div class="small muted">Học viên, tiến độ, giáo viên, cài đặt và các bản sao lưu đang giữ <b>không bị đụng tới</b>. Nếu có thao tác trên CSDL, tool sao lưu trước rồi kiểm tra toàn vẹn sau.</div>`))) return;
+  busy($("#bnClean"), async()=>{ const r = await api("/api/storage/clean",{keys:[...new Set(C.map(c=>c.value))]}); BN = r.report; renderStorage();
+    modal(`<h3>✔ Đã dọn xong</h3><ul>${r.done.map(x=>"<li>"+esc(x)+"</li>").join("")}</ul><p>Giải phóng khoảng <b>${fsz(r.giai_phong)}</b>. CSDL: <b>${r.report.quick_check==="ok"?"✔ toàn vẹn":"⚠ "+esc(r.report.quick_check)}</b></p><div class="row" style="justify-content:flex-end"><button class="btn pri" onclick="closeModal()">OK</button></div>`); });
+};
 
 // ---------------- tự cập nhật khi mở / F5
 async function waitNewVersion(oldVer){

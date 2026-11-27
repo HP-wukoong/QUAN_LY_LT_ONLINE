@@ -1,5 +1,5 @@
 {
-  "version": "1.5.1",
-  "date": "17/11/2026",
-  "notes": "Bấm F5 (hoặc mở tool) là tự cập nhật lên bản mới nhất từ GitHub – tự sao lưu, giữ dữ liệu, tự tải lại trang."
+  "version": "1.6",
+  "date": "27/11/2026",
+  "notes": "Tab Bộ nhớ: xem dung lượng tool trực quan, phân loại Bắt buộc giữ / Nên giữ / Dọn được, dọn rác an toàn (tự sao lưu + kiểm tra toàn vẹn)."
 }

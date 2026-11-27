@@ -1,4 +1,4 @@
-QUẢN LÝ HỌC ONLINE Ô TÔ  v1.5 (17/11/2026)  –  HƯỚNG DẪN NHANH
+QUẢN LÝ HỌC ONLINE Ô TÔ  v1.6 (27/11/2026)  –  HƯỚNG DẪN NHANH
 =====================================================
 
 1. CÀI LẦN ĐẦU (1 lần)
@@ -76,3 +76,9 @@ QUẢN LÝ HỌC ONLINE Ô TÔ  v1.5 (17/11/2026)  –  HƯỚNG DẪN NHANH
    - Tab Học viên: bấm nút ⏸ cạnh ô trạng thái → nhập lý do → Treo.
    - HV treo nằm ở khung "Treo" (tab Việc hôm nay), không còn bị nhắc phí / báo GV.
    - Khi HV đi học lại: bấm ▶ Học lại (đổi khóa mới nếu có) → HV quay lại danh sách, thu phí như bình thường.
+
+12. BỘ NHỚ & DỌN RÁC (tab 💾 Bộ nhớ)
+   - Xem tool đang chiếm bao nhiêu ổ cứng, chia 3 loại: 🔒 Bắt buộc giữ / 🛡 Nên giữ / 🧹 Dọn được.
+   - Tích các mục 🧹 (hoặc "Chọn tất cả mục dọn được") → "Dọn các mục đã chọn".
+   - Không bao giờ xóa học viên, tiến độ, giáo viên, cài đặt, bản sao lưu đang giữ. Có thao tác trên dữ liệu thì tool
+     tự sao lưu trước ("truoc_don_dep") và kiểm tra toàn vẹn sau. Ô "Sức khỏe CSDL" báo lỗi → khôi phục bản sao lưu.

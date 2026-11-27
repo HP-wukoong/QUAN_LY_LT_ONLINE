@@ -11,8 +11,8 @@ from urllib.parse import urlparse, parse_qs, unquote
 
 APP_NAME = "QUẢN LÝ HỌC ONLINE Ô TÔ"
 APP_ID = "hoc-online-oto"
-VERSION = "1.5.1"
-VERSION_DATE = "17/11/2026"
+VERSION = "1.6"
+VERSION_DATE = "27/11/2026"
 SCHEMA_VERSION = 5
 GITHUB_REPO = "HP-wukoong/QUAN_LY_LT_ONLINE"
 GITHUB_BRANCH = "main"
@@ -806,6 +806,11 @@ def undo_import(imp_id):
             last = con.execute("SELECT id FROM imports WHERE loai='report' AND undone=0 ORDER BY id DESC LIMIT 1").fetchone()
             if not last or last["id"] != imp_id:
                 raise ValueError("Chỉ hoàn tác được lần nạp file tiến độ GẦN NHẤT (hoàn tác lần lượt từ mới về cũ).")
+            imp = con.execute("SELECT so_khop, so_them FROM imports WHERE id=?", (imp_id,)).fetchone()
+            has = con.execute("SELECT COUNT(*) FROM import_undo WHERE import_id=?", (imp_id,)).fetchone()[0]
+            if not has and ((imp["so_khop"] or 0) + (imp["so_them"] or 0)) > 0:
+                raise ValueError("Dữ liệu hoàn tác của lần nạp này đã được dọn (tab Bộ nhớ) – không hoàn tác được. "
+                                 "Nếu cần, hãy khôi phục bản sao lưu trước thời điểm nạp.")
             n = 0
             for u in con.execute("SELECT * FROM import_undo WHERE import_id=?", (imp_id,)).fetchall():
                 sid = u["student_id"]
@@ -1710,6 +1715,211 @@ def restart_later():
         os._exit(0)
     threading.Thread(target=go, daemon=True).start()
 
+# ----------------------------------------------------------------- QUẢN LÝ BỘ NHỚ
+# muc: "giu" = bắt buộc giữ (xóa là hỏng tool / mất dữ liệu) · "nen" = nên giữ · "don" = dọn được an toàn
+TABLE_INFO = {
+    "students": ("Học viên", "giu", "Danh sách học viên, trạng thái, phí, người chạy – dữ liệu chính."),
+    "progress": ("Tiến độ hiện tại", "giu", "Giờ đã học từng môn của lần lọc mới nhất."),
+    "progress_history": ("Lịch sử tiến độ", "nen", "Mỗi lần lọc 1 mốc/ngày – dùng tính tốc độ thực, đứng giờ, biểu đồ."),
+    "logs": ("Nhật ký thay đổi", "nen", "Ai sửa gì, lúc nào – để truy vết khi có sai sót."),
+    "imports": ("Lịch sử nạp file", "nen", "Danh sách các lần nạp file Excel."),
+    "import_undo": ("Dữ liệu hoàn tác", "don", "Ảnh chụp trước mỗi lần nạp. Chỉ lần nạp GẦN NHẤT còn hoàn tác được – phần còn lại là rác."),
+    "teachers": ("Giáo viên", "giu", "Danh mục giáo viên."),
+    "runners": ("Người chạy", "giu", "Danh mục người chạy."),
+    "settings": ("Cài đặt", "giu", "Cài đặt, mẫu tin nhắn."),
+}
+
+def _size(path):
+    if os.path.isfile(path):
+        return os.path.getsize(path)
+    t = 0
+    for dp, dn, fn in os.walk(path):
+        for f in fn:
+            try:
+                t += os.path.getsize(os.path.join(dp, f))
+            except OSError:
+                pass
+    return t
+
+def _count(path):
+    if os.path.isfile(path):
+        return 1
+    return sum(len(fn) for _, _, fn in os.walk(path))
+
+def undo_junk_ids(con):
+    """import_id có dữ liệu hoàn tác nhưng không còn hoàn tác được (không phải lần nạp tiến độ gần nhất)."""
+    last = con.execute("SELECT id FROM imports WHERE loai='report' AND undone=0 ORDER BY id DESC LIMIT 1").fetchone()
+    keep = last["id"] if last else -1
+    return [r[0] for r in con.execute("SELECT DISTINCT import_id FROM import_undo WHERE import_id<>?", (keep,))]
+
+def table_sizes(con):
+    """Dung lượng từng bảng trong CSDL (dbstat nếu có, không thì ước tính theo độ dài dữ liệu)."""
+    out = {}
+    try:
+        for r in con.execute("SELECT name, SUM(pgsize) FROM dbstat GROUP BY name"):
+            out[r[0]] = r[1]
+        exact = True
+    except sqlite3.OperationalError:
+        exact = False
+        for t in TABLE_INFO:
+            cols = [c[1] for c in con.execute("PRAGMA table_info(%s)" % t)]
+            if cols:
+                expr = "+".join("COALESCE(LENGTH(%s),0)" % c for c in cols)
+                n = con.execute("SELECT COALESCE(SUM(%s),0)+COUNT(*)*%d FROM %s" % (expr, 8 * len(cols), t)).fetchone()[0]
+                out[t] = int(n * 1.25)
+    # gộp index vào bảng
+    if exact:
+        for r in con.execute("SELECT name, tbl_name FROM sqlite_master WHERE type='index'"):
+            if r[0] in out and r[1] in out and r[0] != r[1]:
+                out[r[1]] += out.pop(r[0])
+    return out, exact
+
+def storage_report():
+    st = get_settings()
+    items = []
+
+    def add(key, nhom, ten, muc, size, mo_ta, so=None, action=None, tip=""):
+        items.append(dict(key=key, nhom=nhom, ten=ten, muc=muc, size=int(size or 0), mo_ta=mo_ta, so=so, action=action, tip=tip))
+    # ---- chương trình
+    vendor = os.path.join(BASE, "vendor")
+    add("vendor", "Chương trình", "Thư viện đọc Excel (app/vendor)", "giu", _size(vendor), "openpyxl kèm sẵn – xóa là tool không đọc được file Excel.", _count(vendor))
+    code = sum(_size(os.path.join(BASE, f)) for f in ("server.py",)) + _size(STATIC_DIR)
+    add("code", "Chương trình", "Mã nguồn tool (server.py, giao diện)", "giu", code, "Phần chạy của tool.")
+    caches = [os.path.join(dp, d) for dp, dn, _ in os.walk(ROOT) for d in dn if d == "__pycache__"]
+    add("pycache", "Chương trình", "Bộ đệm Python (__pycache__)", "don", sum(_size(c) for c in caches),
+        "Python tự tạo lại khi chạy – xóa vô hại.", sum(_count(c) for c in caches), "pycache")
+    # ---- dữ liệu chính
+    dbs = _size(DB_PATH)
+    wal = _size(DB_PATH + "-wal") + _size(DB_PATH + "-shm")
+    con = db()
+    try:
+        page = con.execute("PRAGMA page_size").fetchone()[0]
+        free = con.execute("PRAGMA freelist_count").fetchone()[0] * page
+        tsz, exact = table_sizes(con)
+        counts = {t: con.execute("SELECT COUNT(*) FROM %s" % t).fetchone()[0] for t in TABLE_INFO}
+        junk_ids = undo_junk_ids(con)
+        junk_rows = con.execute("SELECT COUNT(*) FROM import_undo WHERE import_id IN (%s)" % (",".join("?" * len(junk_ids)) or "NULL"), junk_ids).fetchone()[0] if junk_ids else 0
+        deleted = con.execute("SELECT COUNT(*) FROM students WHERE deleted=1").fetchone()[0]
+        quick = con.execute("PRAGMA quick_check").fetchone()[0]
+    finally:
+        con.close()
+    for t, (ten, muc, mo_ta) in TABLE_INFO.items():
+        sz = tsz.get(t, 0)
+        if t == "import_undo":
+            tot = counts[t] or 1
+            junk_sz = int(sz * junk_rows / tot)
+            add("undo_old", "Dữ liệu (CSDL)", "Dữ liệu hoàn tác cũ", "don", junk_sz,
+                "Ảnh chụp của các lần nạp cũ – không còn hoàn tác được nữa.", junk_rows, "undo")
+            add("undo_last", "Dữ liệu (CSDL)", "Dữ liệu hoàn tác lần nạp gần nhất", "nen", sz - junk_sz,
+                "Giữ để còn bấm ↶ Hoàn tác lần nạp gần nhất.", counts[t] - junk_rows)
+            continue
+        add("tb_" + t, "Dữ liệu (CSDL)", ten, muc, sz, mo_ta, counts[t])
+    add("free", "Dữ liệu (CSDL)", "Khoảng trống trong CSDL", "don", free,
+        "Chỗ trống sau khi xóa dữ liệu – thu gọn (VACUUM) để trả lại ổ cứng.", None, "vacuum")
+    add("wal", "Dữ liệu (CSDL)", "Nhật ký ghi tạm (WAL)", "nen", wal,
+        "SQLite đang dùng – tool tự gộp vào CSDL khi thu gọn. Không xóa tay khi tool đang chạy.", None)
+    if deleted:
+        add("trash_hv", "Dữ liệu (CSDL)", "Học viên trong thùng rác", "nen", 0,
+            "Học viên đã xóa – còn khôi phục được. Xóa hẳn ở Cài đặt → Thùng rác học viên (tự quyết định).", deleted)
+    # ---- sao lưu
+    main_bk = [f for f in os.listdir(BACKUP_DIR) if f.endswith(".db")]
+    add("bk_main", "Sao lưu", "Bản sao lưu đang giữ (%s bản mới nhất)" % st["backup_giu"], "giu",
+        sum(_size(os.path.join(BACKUP_DIR, f)) for f in main_bk), "Phao cứu sinh khi máy lỗi / thao tác nhầm – tool tự quản lý.", len(main_bk))
+    tr = os.path.join(BACKUP_DIR, TRASH)
+    add("bk_trash", "Sao lưu", "Thùng rác sao lưu", "don", _size(tr) if os.path.isdir(tr) else 0,
+        "Bản sao lưu cũ, tự xóa sau 30 ngày – xóa sớm để lấy chỗ.", _count(tr) if os.path.isdir(tr) else 0, "bk_trash")
+    codes = sorted(d for d in os.listdir(BACKUP_DIR) if d.startswith("code_v") and os.path.isdir(os.path.join(BACKUP_DIR, d)))
+    if codes:
+        add("code_new", "Sao lưu", "Bản code trước lần cập nhật gần nhất", "nen", _size(os.path.join(BACKUP_DIR, codes[-1])),
+            "Giữ để quay lại bản cũ nếu bản mới lỗi.", 1)
+    add("code_old", "Sao lưu", "Bản code của các lần cập nhật cũ", "don", sum(_size(os.path.join(BACKUP_DIR, d)) for d in codes[:-1]),
+        "Code các phiên bản đã qua – không cần nữa.", len(codes[:-1]), "code_old")
+    tmps = [os.path.join(dp, f) for dp, _, fn in os.walk(BACKUP_DIR) for f in fn if f.endswith(".tmp")]
+    add("tmp", "Sao lưu", "File tạm (.tmp)", "don", sum(_size(f) for f in tmps), "Sót lại khi khôi phục bị ngắt – xóa vô hại.", len(tmps), "tmp")
+    # ---- RAM
+    pv = sum(len(json.dumps(v.get("rep") or v.get("ql") or {}, default=str)) for v in list(PREVIEW.values()))
+    add("preview", "Bộ nhớ RAM", "Bộ đệm xem trước file nạp", "don", pv, "File đã kéo vào nhưng chưa bấm Cập nhật – tự xóa sau 2 giờ.", len(PREVIEW), "preview")
+    # ---- tổng hợp
+    du = shutil.disk_usage(ROOT)
+    tong = {m: sum(i["size"] for i in items if i["muc"] == m and i["nhom"] != "Bộ nhớ RAM") for m in ("giu", "nen", "don")}
+    return dict(items=items, tong=tong, tong_disk=sum(tong.values()), db_file=dbs, db_exact=exact, quick_check=quick,
+                disk=dict(total=du.total, used=du.used, free=du.free), root=ROOT, checked=now_s())
+
+def storage_clean(keys):
+    """Dọn các mục 'don'. Mọi thao tác trên CSDL đều sao lưu trước."""
+    keys = set(keys or [])
+    allowed = {"pycache", "undo", "vacuum", "bk_trash", "code_old", "tmp", "preview"}
+    bad = keys - allowed
+    if bad:
+        raise ValueError("Mục không được phép dọn: %s" % ", ".join(sorted(bad)))
+    before = storage_report()["tong_disk"]
+    done = []
+    if keys & {"undo", "vacuum"}:
+        do_backup("truoc_don_dep")
+    if "undo" in keys:
+        with DB_LOCK:
+            con = db()
+            try:
+                ids = undo_junk_ids(con)
+                n = 0
+                if ids:
+                    n = con.execute("DELETE FROM import_undo WHERE import_id IN (%s)" % ",".join("?" * len(ids)), ids).rowcount
+                con.commit()
+            finally:
+                con.close()
+        done.append("Xóa %d dòng dữ liệu hoàn tác cũ" % n)
+    if "vacuum" in keys or "undo" in keys:
+        with DB_LOCK:
+            con = sqlite3.connect(DB_PATH, timeout=60)
+            try:
+                con.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+                con.execute("VACUUM")
+                con.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+                ok = con.execute("PRAGMA quick_check").fetchone()[0]
+            finally:
+                con.close()
+        if ok != "ok":
+            raise RuntimeError("Kiểm tra CSDL sau khi thu gọn báo lỗi: %s – hãy khôi phục bản 'truoc_don_dep'" % ok)
+        done.append("Thu gọn CSDL (đã kiểm tra toàn vẹn: OK)")
+    if "pycache" in keys:
+        for dp, dn, _ in list(os.walk(ROOT)):
+            for d in dn:
+                if d == "__pycache__":
+                    shutil.rmtree(os.path.join(dp, d), ignore_errors=True)
+        done.append("Xóa bộ đệm Python")
+    if "bk_trash" in keys:
+        tr = os.path.join(BACKUP_DIR, TRASH)
+        n = 0
+        if os.path.isdir(tr):
+            for f in os.listdir(tr):
+                if f.endswith(".db") or f.endswith(".tmp"):
+                    try:
+                        os.remove(os.path.join(tr, f)); n += 1
+                    except OSError:
+                        pass
+        done.append("Xóa %d bản trong thùng rác sao lưu" % n)
+    if "code_old" in keys:
+        codes = sorted(d for d in os.listdir(BACKUP_DIR) if d.startswith("code_v") and os.path.isdir(os.path.join(BACKUP_DIR, d)))
+        for d in codes[:-1]:
+            shutil.rmtree(os.path.join(BACKUP_DIR, d), ignore_errors=True)
+        done.append("Xóa %d bản code cũ (giữ bản gần nhất)" % len(codes[:-1]))
+    if "tmp" in keys:
+        n = 0
+        for dp, _, fn in os.walk(BACKUP_DIR):
+            for f in fn:
+                if f.endswith(".tmp"):
+                    try:
+                        os.remove(os.path.join(dp, f)); n += 1
+                    except OSError:
+                        pass
+        done.append("Xóa %d file tạm" % n)
+    if "preview" in keys:
+        with PREVIEW_LOCK:
+            n = len(PREVIEW); PREVIEW.clear()
+        done.append("Xóa %d bộ đệm xem trước" % n)
+    after = storage_report()
+    return dict(ok=True, done=done, giai_phong=max(0, before - after["tong_disk"]), report=after)
+
 def save_settings(b):
     vals = {k: validate_setting(k, v) for k, v in b.items() if k in SETTINGS_SPEC}   # sai 1 ô -> báo lỗi, không lưu gì
     with DB_LOCK:
@@ -1771,11 +1981,14 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, get_settings())
             if p == "/api/imports":
                 con = db()
-                r = [dict(x) for x in con.execute("SELECT id,ten_file,loai,khoa,ngay_loc,so_dong,so_khop,so_them,so_xong,ghi_chu,created_at,undone FROM imports ORDER BY id DESC LIMIT 300")]
+                r = [dict(x) for x in con.execute("SELECT id,ten_file,loai,khoa,ngay_loc,so_dong,so_khop,so_them,so_xong,ghi_chu,created_at,undone,"
+                    "(SELECT COUNT(*) FROM import_undo u WHERE u.import_id=imports.id) co_undo FROM imports ORDER BY id DESC LIMIT 300")]
                 con.close()
                 return self._send(200, r)
             if p == "/api/backups":
                 return self._send(200, list_backups())
+            if p == "/api/storage":
+                return self._send(200, storage_report())
             if p == "/api/update/auto":
                 return self._send(200, auto_update())
             if p == "/api/update":
@@ -1831,6 +2044,8 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, do_backup("tay"))
             if p == "/api/restore":
                 return self._send(200, restore_backup(b["file"]))
+            if p == "/api/storage/clean":
+                return self._send(200, storage_clean(b.get("keys")))
             if p == "/api/backup/untrash":
                 src = backup_path(b["file"])
                 shutil.move(src, os.path.join(BACKUP_DIR, os.path.basename(src)))
