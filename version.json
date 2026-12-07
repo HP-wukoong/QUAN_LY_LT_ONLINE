@@ -1,5 +1,5 @@
 {
-  "version": "1.6",
-  "date": "27/11/2026",
-  "notes": "Tab Bộ nhớ: xem dung lượng tool trực quan, phân loại Bắt buộc giữ / Nên giữ / Dọn được, dọn rác an toàn (tự sao lưu + kiểm tra toàn vẹn)."
+  "version": "1.7",
+  "date": "07/12/2026",
+  "notes": "Khung Người chạy – trả tiền: tổng quan từng người (tổng HV, đang chạy, đã xong, đã trả), trả riêng từng HV hoặc trả chung 1 lần cho phần đã xong / đang chạy / tất cả."
 }

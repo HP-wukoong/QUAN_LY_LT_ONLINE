@@ -1,6 +1,12 @@
 LỊCH SỬ PHIÊN BẢN – QUẢN LÝ HỌC ONLINE Ô TÔ
 (Phiên bản đang chạy hiện ở góc trái trên cùng của tool.)
 
+v1.7 – 07/12/2026
+  + Khung "🧾 Người chạy – trả tiền" (tab Việc hôm nay) làm lại: mỗi người chạy hiện Tổng HV · Đang chạy · Đã chạy xong ·
+    Đã trả · Treo, số HV chưa trả và tiền. Bấm tên để mở danh sách chưa trả, chia 2 phần: Đã chạy xong / Đang chạy.
+  + Mỗi phần: tích từng HV → "Trả HV đã chọn" (trả riêng), hoặc "Trả hết phần này"; cả người: "Trả chung tất cả".
+    HV đang chạy có thể trả trước. HV treo (nghỉ ngang) và MINE không nằm trong danh sách trả.
+
 v1.6 – 27/11/2026
   + Tab "💾 Bộ nhớ": dung lượng tool trên ổ cứng (thanh màu 3 loại), dung lượng từng mục: chương trình, từng bảng dữ liệu,
     sao lưu, thùng rác, code cũ, file tạm, bộ đệm; sức khỏe CSDL (kiểm tra toàn vẹn) và dung lượng ổ đĩa còn trống.
