@@ -11,7 +11,7 @@ from urllib.parse import urlparse, parse_qs, unquote
 
 APP_NAME = "QUẢN LÝ HỌC ONLINE Ô TÔ"
 APP_ID = "hoc-online-oto"
-VERSION = "1.7"
+VERSION = "1.7.1"
 VERSION_DATE = "07/12/2026"
 SCHEMA_VERSION = 5
 GITHUB_REPO = "HP-wukoong/QUAN_LY_LT_ONLINE"
@@ -1056,7 +1056,7 @@ def reminders(S, st):
         if not s["nth_id"] or s.get("nth_ten") == MINE:
             continue
         x = tra.setdefault(s["nth_ten"], dict(ten=s["nth_ten"], nth_id=s["nth_id"], tong=0, chua=0, dang=0, xong=0, treo=0, da_tra=0,
-                                              xong_ct=[], dang_ct=[], so=0, tien=0, ids=[], tien_dang=0))
+                                              xong_ct=[], dang_ct=[], tra_ct=[], hoan_ct=[], so=0, tien=0, ids=[], tien_dang=0))
         x["tong"] += 1
         if s.get("treo"):
             x["treo"] += 1
@@ -1064,9 +1064,13 @@ def reminders(S, st):
             x[{"CHUA": "chua", "DANG": "dang", "XONG": "xong"}[s["trang_thai"]]] += 1
         if s["nth_tt"]:
             x["da_tra"] += 1
+            x["tra_ct"].append(dict(id=s["id"], ho_ten=s["ho_ten"], khoa=s["khoa"], ngay=s.get("nth_tt_ngay") or "",
+                                    tien=s.get("nth_tt_tien") or 0, trang_thai=s["trang_thai"]))
             continue
-        if s.get("treo"):
-            continue                                    # tiền treo theo học viên nghỉ ngang
+        if s.get("treo"):                               # HOÃN: tiền treo theo học viên nghỉ ngang
+            x["hoan_ct"].append(dict(id=s["id"], ho_ten=s["ho_ten"], khoa=s["khoa"], ngay=s.get("treo_ngay") or "",
+                                     ly_do=s.get("treo_ly_do") or "", pct=s["pct"]))
+            continue
         hv = dict(id=s["id"], ho_ten=s["ho_ten"], khoa=s["khoa"], pct=s["pct"], ngay_xong=s.get("ngay_xong") or "")
         if s["trang_thai"] == ST_XONG:
             x["xong_ct"].append(hv); x["so"] += 1; x["tien"] += dg; x["ids"].append(s["id"])
@@ -1075,8 +1079,10 @@ def reminders(S, st):
     for x in tra.values():
         x["xong_ct"].sort(key=lambda h: (h["ngay_xong"] or "9999", h["ho_ten"]))
         x["dang_ct"].sort(key=lambda h: -h["pct"])
+        x["tra_ct"].sort(key=lambda h: (h["ngay"] or ""), reverse=True)
+        x["tong_chua"] = len(x["xong_ct"]) + len(x["dang_ct"])           # TỔNG = đang chạy mới + đã chạy chưa thanh toán (không tính hoãn)
     return dict(items=R, can_loc=sorted(can_loc.values(), key=lambda x: -x["so"]), tin_gv=tin, bao_gv=bao_gv, treo=treo,
-                tra_nth=sorted(tra.values(), key=lambda x: (-x["so"], -len(x["dang_ct"]), x["ten"])))
+                tra_nth=sorted(tra.values(), key=lambda x: (-x["tong_chua"], -x["so"], x["ten"])))
 
 def stats(S, st):
     phi = int(st["phi_gv"])

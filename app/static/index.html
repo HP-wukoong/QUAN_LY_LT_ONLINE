@@ -140,16 +140,37 @@ tr.treo td{background:#f6f3ff}
 .m-giu{background:#fde8e7;color:#a50e0e}.m-nen{background:#e8f0fe;color:#174ea6}.m-don{background:#e6f4ea;color:#137333}
 .mbar{height:8px;border-radius:4px;background:var(--chip);width:120px;display:inline-block;vertical-align:middle;overflow:hidden}
 .mbar i{display:block;height:100%;border-radius:4px}
-.rn{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#fff}
-.rn>summary{list-style:none;cursor:pointer;padding:8px 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.rn>summary::-webkit-details-marker{display:none}
-.rn>summary .arw{transition:.15s;color:var(--muted)}.rn[open]>summary .arw{transform:rotate(90deg)}
-.rn .chips{display:flex;gap:4px;flex-wrap:wrap;font-size:11.5px}
-.rn .chips span{padding:1px 7px;border-radius:10px;background:var(--chip)}
-.rn .sec{border-top:1px dashed var(--line);padding:8px 10px}
-.rn .sec h4{margin:0 0 6px;font-size:12.5px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.rn .hv{display:flex;gap:6px;align-items:center;padding:3px 0;font-size:13px}
-.rn .hv label{flex:1;min-width:0;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rnsum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.rnsum div{border-radius:9px;padding:6px 9px;background:var(--chip)}
+.rnsum b{display:block;font-size:19px;line-height:1.2}.rnsum span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+.rc{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:#fff;overflow:hidden;box-shadow:0 1px 2px rgba(16,24,40,.04);transition:box-shadow .15s}
+.rc:hover{box-shadow:0 4px 14px rgba(16,24,40,.08)}
+.rc-hd{display:flex;align-items:center;gap:10px;padding:10px 12px 8px}
+.rc-av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:15px;flex:none}
+.rc-nm{font-weight:800;font-size:15.5px;line-height:1.1}.rc-nm small{display:block;font-weight:500;font-size:11.5px;color:var(--muted);margin-top:2px}
+.rc-tot{margin-left:auto;text-align:right;line-height:1.05}
+.rc-tot b{font-size:26px;font-weight:800;color:var(--ink)}.rc-tot span{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.rc-tot em{display:block;font-style:normal;font-size:11.5px;color:var(--bad);font-weight:700;margin-top:1px}
+.rc-st{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 12px 10px}
+.rc-st button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 4px 5px;cursor:pointer;font:inherit;text-align:center;position:relative;overflow:hidden;transition:.12s}
+.rc-st button::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--c)}
+.rc-st button:hover{border-color:var(--c);transform:translateY(-1px)}
+.rc-st button.on{background:var(--bg2);border-color:var(--c)}
+.rc-st button:disabled{opacity:.45;cursor:default;transform:none}
+.rc-st b{display:block;font-size:18px;font-weight:800;color:var(--c)}
+.rc-st span{display:block;font-size:10.5px;line-height:1.2;color:#475467}
+.rc-ft{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#f8fafc;border-top:1px solid var(--line)}
+.rc-pg{flex:1;min-width:0}
+.rc-pg .bar2{height:7px;border-radius:4px;background:#e4e7ec;overflow:hidden;display:flex;gap:2px}
+.rc-pg .bar2 i{display:block;height:100%}
+.rc-pg small{font-size:11px;color:var(--muted)}
+.rc-pn{border-top:1px solid var(--line);padding:8px 12px 10px;background:var(--bg2)}
+.rc-pn h4{margin:0 0 6px;font-size:12.5px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;color:var(--c)}
+.rc-pn .lst{max-height:260px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:8px}
+.rc-pn .hv{display:flex;gap:7px;align-items:center;padding:5px 8px;font-size:13px;border-bottom:1px solid #f0f2f5}
+.rc-pn .hv:last-child{border-bottom:0}
+.rc-pn .hv label{flex:1;min-width:0;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc-pn .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .upd{background:#ffd166;color:#3a2a00;border-radius:12px;padding:2px 9px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
 #phiGv td:last-child,#baoGv td:last-child,#traNth td:last-child{white-space:normal}
 #phiGv td:last-child .btn,#baoGv td:last-child .btn{margin:2px 0}
@@ -194,7 +215,7 @@ tr.treo td{background:#f6f3ff}
   <div class="three">
     <div class="card"><h2>📣 Báo GV: học viên đã chạy xong <span class="sub">📨 gửi Zalo → bấm Đã báo</span></h2><div id="baoGv"></div></div>
     <div class="card"><h2>💰 GV chưa đóng phí <span class="sub">📨 soạn tin + ảnh gửi Zalo</span></h2><div id="phiGv"></div></div>
-    <div class="card"><h2>🧾 Người chạy – trả tiền <span class="sub">tổng quan từng người · trả riêng từng HV hoặc trả chung 1 lần</span><span class="ti l" data-tip="Mỗi người chạy: Tổng HV đang giao, Đang chạy, Đã chạy xong, Đã trả. Bấm vào tên để mở danh sách chưa trả – tích từng HV để trả riêng, hoặc bấm “Trả hết phần này” / “Trả chung tất cả”. HV treo (nghỉ ngang) không nằm ở đây, tiền treo theo HV. MINE không tính."></span></h2><div id="traNth"></div></div>
+    <div class="card"><h2>🧾 Người chạy – trả tiền <span class="sub">tổng quan từng người · trả riêng từng HV hoặc trả chung 1 lần</span><span class="ti l" data-tip="TỔNG chưa trả = Đang chạy mới + Đã chạy chưa thanh toán (không tính Hoãn). Bấm 1 trong 4 ô để xem danh sách: ở 2 ô chưa trả, tích từng HV để trả riêng hoặc “Trả hết mục này”. Nút “Trả chung 1 lần” trả cả 2 mục chưa trả. Hoãn = HV nghỉ ngang (treo), học lại mới trả. MINE không tính."></span></h2><div id="traNth"></div></div>
   </div>
   <div class="card"><h2>⏸ Treo – học viên nghỉ ngang <span class="sub" id="treoSub">chờ học lại mới thu phí · không nằm trong các nhắc nhở khác</span><span class="ti" data-tip="Học viên đang học / đã chạy xong nhưng nghỉ ngang, chưa thu được phí. Tiền trả người chạy của HV này cũng treo theo, không tính vào “Chưa trả tiền người chạy”. Bấm nút ⏸ cạnh trạng thái (tab Học viên) để đưa vào đây. Khi học viên đi học lại, bấm “▶ Học lại” – có thể đổi khóa mới – rồi thu phí như bình thường."></span></h2><div id="treoList"></div></div>
 </section>
@@ -699,34 +720,57 @@ function renderOverview(){
   renderTraNth();
 }
 // ---------- người chạy: tổng quan + trả riêng / trả chung
-let rnOpen = new Set();
+let rnOpen = {};   // tên người chạy -> mục đang mở
+const RN_SEC = {
+  dang: {t:"Đang chạy mới", ico:"▶", c:"#d97706", bg:"#fff8eb", pay:true},
+  xong: {t:"Đã chạy – chưa TT", ico:"⏳", c:"#dc2626", bg:"#fef2f2", pay:true},
+  tra:  {t:"Đã thanh toán", ico:"✔", c:"#16a34a", bg:"#f0fdf4", pay:false},
+  hoan: {t:"Hoãn", ico:"⏸", c:"#7c3aed", bg:"#f5f3ff", pay:false},
+};
+const RN_AV = ["#2563eb","#0891b2","#db2777","#ea580c","#4f46e5","#059669","#9333ea","#0d9488"];
 function renderTraNth(){
   const L = REM.tra_nth||[], dg = +SET.don_gia_nth||0;
-  const tot = L.reduce((a,t)=>{ a.x+=t.xong_ct.length; a.d+=t.dang_ct.length; return a; },{x:0,d:0});
-  const sec = (t,i,kind,title,arr,cls) => arr.length ? `<div class="sec" data-i="${i}" data-k="${kind}">
-      <h4><span class="tag ${cls}">${title} · ${arr.length} HV chưa trả${dg?" · "+money(arr.length*dg):""}</span><span style="flex:1"></span>
-        <label class="small"><input type="checkbox" class="chk rnAll"> chọn hết</label>
-        <button class="btn sm rnPaySel" disabled>Trả HV đã chọn</button><button class="btn sm ok rnPaySec">Trả hết phần này</button></h4>
-      ${arr.map(h=>`<div class="hv"><input type="checkbox" class="chk rnc" value="${h.id}" id="rn${h.id}"><label for="rn${h.id}">${esc(h.ho_ten)} <span class="muted small">${esc(h.khoa)}${kind==="xong"?(h.ngay_xong?" · xong "+dm(h.ngay_xong):""):" · "+h.pct+"%"}</span></label><a href="#" class="small rnOp" data-id="${h.id}">xem</a></div>`).join("")}</div>` : "";
-  $("#traNth").innerHTML = L.length ? `<div class="small muted" style="margin-bottom:6px">Chưa trả: <b>${tot.x}</b> HV đã xong · <b>${tot.d}</b> HV đang chạy${dg?" · tổng "+money((tot.x+tot.d)*dg):""}</div>` +
-    `<div style="max-height:520px;overflow:auto">${L.map((t,i)=>{ const all = t.xong_ct.length+t.dang_ct.length;
-      return `<details class="rn" data-ten="${esc(t.ten)}" ${rnOpen.has(t.ten)?"open":""}><summary><span class="arw">▶</span><b>${esc(t.ten)}</b>
-        <span class="chips"><span title="Tổng học viên đang giao">Tổng ${t.tong}</span><span title="Đang chạy">▶ ${t.dang}</span><span title="Đã chạy xong">✔ ${t.xong}</span><span title="Đã trả tiền">💵 ${t.da_tra}</span>${t.treo?`<span class="t5" title="Treo – nghỉ ngang">⏸ ${t.treo}</span>`:""}</span>
-        <span style="flex:1"></span>${all?`<span class="tag ${t.xong_ct.length?"t1":"t2"}">${all} chưa trả</span> <button class="btn sm ok rnPayAll" data-i="${i}">💵 Trả chung tất cả</button>`:'<span class="tag t4">✔ đã trả hết</span>'}</summary>
-        ${sec(t,i,"xong","✔ Đã chạy xong",t.xong_ct,"t1")}${sec(t,i,"dang","▶ Đang chạy (trả trước)",t.dang_ct,"t2")}
-        ${all?"":'<div class="sec small muted">Không còn học viên nào chưa trả.</div>'}</details>`; }).join("")}</div>`
-    : `<div class="empty">Chưa có người chạy nào (ngoài MINE)</div>`;
-  const pay = async (ids, what, btn) => { if(!ids.length) return; if(!(await confirmBox(`Đánh dấu <b>đã trả tiền</b> cho ${what}: <b>${ids.length}</b> học viên${dg?" ("+money(ids.length*dg)+")":""}?`))) return;
-    busy(btn, async()=>{ await api("/api/students/update",{ids, fields:{nth_tt:1}, note:"trả người chạy"}); toast(`Đã trả ${ids.length} học viên`); await loadAll(); }); };
-  $$("#traNth details.rn").forEach(d=>d.ontoggle=()=>{ d.open ? rnOpen.add(d.dataset.ten) : rnOpen.delete(d.dataset.ten); });
-  $$("#traNth .sec[data-k]").forEach(sc=>{
-    const t = L[+sc.dataset.i], arr = sc.dataset.k==="xong" ? t.xong_ct : t.dang_ct, cbs = [...sc.querySelectorAll(".rnc")], bSel = sc.querySelector(".rnPaySel");
-    const upd = () => { const n = cbs.filter(c=>c.checked).length; bSel.disabled = !n; bSel.textContent = n? `Trả ${n} HV đã chọn${dg?" ("+money(n*dg)+")":""}` : "Trả HV đã chọn"; };
-    cbs.forEach(c=>c.onchange=upd); sc.querySelector(".rnAll").onchange = e => { cbs.forEach(c=>c.checked=e.target.checked); upd(); };
-    bSel.onclick = () => pay(cbs.filter(c=>c.checked).map(c=>+c.value), `<b>${esc(t.ten)}</b> (trả riêng)`, bSel);
-    sc.querySelector(".rnPaySec").onclick = e => pay(arr.map(h=>h.id), `<b>${esc(t.ten)}</b> – ${sc.dataset.k==="xong"?"phần đã chạy xong":"phần đang chạy"}`, e.target);
+  const sum = L.reduce((a,t)=>{ a.d+=t.dang_ct.length; a.x+=t.xong_ct.length; a.h+=t.hoan_ct.length; return a; },{d:0,x:0,h:0});
+  const lists = t => ({dang:t.dang_ct, xong:t.xong_ct, tra:t.tra_ct, hoan:t.hoan_ct});
+  const row = (k,h) => {
+    const sub = k==="dang" ? h.pct+"%" : k==="xong" ? (h.ngay_xong?"xong "+dm(h.ngay_xong):"") : k==="tra" ? (h.ngay?"trả "+dmy(h.ngay):"")+(h.tien?" · "+money(h.tien):"") : (h.ngay?"hoãn từ "+dm(h.ngay):"")+(h.ly_do?" · "+h.ly_do:"");
+    return `<div class="hv">${RN_SEC[k].pay?`<input type="checkbox" class="chk rnc" value="${h.id}" id="rn${h.id}">`:`<span style="color:${RN_SEC[k].c}">${RN_SEC[k].ico}</span>`}<label ${RN_SEC[k].pay?`for="rn${h.id}"`:""} title="${esc(h.ho_ten+" – "+h.khoa+" – "+sub)}"><b style="font-weight:600">${esc(h.ho_ten)}</b> <span class="muted small">${esc(h.khoa)}${sub?" · "+esc(sub):""}</span></label><a href="#" class="small rnOp" data-id="${h.id}">xem</a></div>`; };
+  const panel = (t,k) => { const arr = lists(t)[k], m = RN_SEC[k]; if(!arr.length) return "";
+    return `<div class="rc-pn" style="--c:${m.c};--bg2:${m.bg}" data-k="${k}"><h4>${m.ico} ${m.t} · ${arr.length} HV${m.pay&&dg?" · "+money(arr.length*dg):""}${m.pay?`<span style="flex:1"></span><label class="small" style="color:var(--ink)"><input type="checkbox" class="chk rnAll"> chọn hết</label>`:""}</h4>
+      ${k==="hoan"?'<div class="small muted" style="margin-bottom:6px">Học viên nghỉ ngang – tiền người chạy hoãn lại, học lại mới trả. Không tính vào Tổng.</div>':""}
+      <div class="lst">${arr.map(h=>row(k,h)).join("")}</div>
+      ${m.pay?`<div class="acts"><button class="btn sm rnPaySel" disabled>Trả HV đã chọn</button><button class="btn sm ok rnPaySec">Trả hết mục này (${arr.length})</button></div>`:""}</div>`; };
+  $("#traNth").innerHTML = (L.length ? `<div class="rnsum"><div><b>${sum.d+sum.x}</b><span>Tổng chưa trả</span></div><div><b style="color:#d97706">${sum.d}</b><span>Đang chạy mới</span></div><div><b style="color:#dc2626">${sum.x}</b><span>Chạy xong – chưa TT</span></div></div>` +
+    `<div style="max-height:620px;overflow:auto;padding-right:2px">` + L.map((t,i)=>{
+      const tot = t.tong_chua, paid = t.tra_ct.length, all = tot + paid, op = rnOpen[t.ten];
+      const ini = t.ten.split(/\s+/).map(w=>w[0]).join("").slice(0,2);
+      const pct = all ? Math.round(paid*100/all) : 100;
+      return `<div class="rc" data-i="${i}">
+        <div class="rc-hd"><div class="rc-av" style="background:${RN_AV[i%RN_AV.length]}">${esc(ini)}</div>
+          <div class="rc-nm">${esc(t.ten)}<small>${t.tong} HV đang giao</small></div>
+          <div class="rc-tot"><span>Tổng chưa trả</span><b>${tot}</b>${dg&&tot?`<em>${money(tot*dg)}</em>`:""}</div></div>
+        <div class="rc-st">${["dang","xong","tra","hoan"].map(k=>{ const m=RN_SEC[k], n=lists(t)[k].length;
+          return `<button class="rcb ${op===k?"on":""}" data-k="${k}" style="--c:${m.c};--bg2:${m.bg}" ${n?"":"disabled"} title="Bấm để xem danh sách"><b>${n}</b><span>${m.ico} ${m.t}</span></button>`; }).join("")}</div>
+        ${op?panel(t,op):""}
+        <div class="rc-ft"><div class="rc-pg"><div class="bar2"><i style="width:${pct}%;background:#16a34a"></i>${tot?`<i style="flex:1;background:#fca5a5"></i>`:""}</div><small>Đã thanh toán ${paid}/${all} HV (${pct}%)</small></div>
+          ${tot?`<button class="btn sm ok rnPayAll">💵 Trả chung 1 lần (${tot})</button>`:'<span class="tag t4">✔ Đã trả hết</span>'}</div></div>`; }).join("") + `</div>`
+    : `<div class="empty">Chưa có người chạy nào (ngoài MINE)</div>`);
+  const pay = async (ids, what, btn) => { if(!ids.length) return; if(!(await confirmBox(`Đánh dấu <b>đã thanh toán</b> cho ${what}: <b>${ids.length}</b> học viên${dg?" (<b>"+money(ids.length*dg)+"</b>)":""}?`))) return;
+    busy(btn, async()=>{ await api("/api/students/update",{ids, fields:{nth_tt:1}, note:"trả người chạy"}); toast(`Đã thanh toán ${ids.length} học viên`); await loadAll(); }); };
+  $$("#traNth .rc").forEach(card=>{
+    const t = L[+card.dataset.i];
+    card.querySelectorAll(".rcb").forEach(b=>b.onclick=()=>{ rnOpen[t.ten] = rnOpen[t.ten]===b.dataset.k ? null : b.dataset.k; renderTraNth(); });
+    const pn = card.querySelector(".rc-pn");
+    if(pn && pn.querySelector(".rnPaySec")){
+      const k = pn.dataset.k, arr = lists(t)[k], cbs = [...pn.querySelectorAll(".rnc")], bSel = pn.querySelector(".rnPaySel");
+      const upd = () => { const n = cbs.filter(c=>c.checked).length; bSel.disabled = !n; bSel.textContent = n? `Trả ${n} HV đã chọn${dg?" ("+money(n*dg)+")":""}` : "Trả HV đã chọn"; };
+      cbs.forEach(c=>c.onchange=upd); pn.querySelector(".rnAll").onchange = e => { cbs.forEach(c=>c.checked=e.target.checked); upd(); };
+      bSel.onclick = () => pay(cbs.filter(c=>c.checked).map(c=>+c.value), `<b>${esc(t.ten)}</b> (trả riêng)`, bSel);
+      pn.querySelector(".rnPaySec").onclick = e => pay(arr.map(h=>h.id), `<b>${esc(t.ten)}</b> – ${RN_SEC[k].t.toLowerCase()}`, e.target);
+    }
+    const pa = card.querySelector(".rnPayAll");
+    if(pa) pa.onclick = () => pay([...t.dang_ct, ...t.xong_ct].map(h=>h.id), `<b>${esc(t.ten)}</b> – trả chung 1 lần (đang chạy mới ${t.dang_ct.length} + đã chạy chưa TT ${t.xong_ct.length}; không gồm hoãn)`, pa);
   });
-  $$("#traNth .rnPayAll").forEach(b=>b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); const t = L[+b.dataset.i]; pay([...t.xong_ct, ...t.dang_ct].map(h=>h.id), `<b>${esc(t.ten)}</b> – trả chung tất cả (đã xong ${t.xong_ct.length} + đang chạy ${t.dang_ct.length})`, b); });
   $$("#traNth .rnOp").forEach(a=>a.onclick=e=>{ e.preventDefault(); openDetail(+a.dataset.id); });
 }
 

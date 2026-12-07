@@ -1,6 +1,11 @@
 LỊCH SỬ PHIÊN BẢN – QUẢN LÝ HỌC ONLINE Ô TÔ
 (Phiên bản đang chạy hiện ở góc trái trên cùng của tool.)
 
+v1.7.1 – 07/12/2026
+  * Khung "Người chạy – trả tiền" thiết kế lại: mỗi người 1 thẻ, TỔNG CHƯA TRẢ = Đang chạy mới + Đã chạy chưa thanh toán
+    (không tính Hoãn), kèm số tiền. 4 ô bấm được: ▶ Đang chạy mới · ⏳ Đã chạy – chưa TT · ✔ Đã thanh toán · ⏸ Hoãn.
+    Ô chưa trả: tích trả riêng / "Trả hết mục này"; nút "Trả chung 1 lần" ở chân thẻ; thanh tiến độ đã thanh toán.
+
 v1.7 – 07/12/2026
   + Khung "🧾 Người chạy – trả tiền" (tab Việc hôm nay) làm lại: mỗi người chạy hiện Tổng HV · Đang chạy · Đã chạy xong ·
     Đã trả · Treo, số HV chưa trả và tiền. Bấm tên để mở danh sách chưa trả, chia 2 phần: Đã chạy xong / Đang chạy.

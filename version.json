@@ -1,5 +1,5 @@
 {
-  "version": "1.7",
+  "version": "1.7.1",
   "date": "07/12/2026",
-  "notes": "Khung Người chạy – trả tiền: tổng quan từng người (tổng HV, đang chạy, đã xong, đã trả), trả riêng từng HV hoặc trả chung 1 lần cho phần đã xong / đang chạy / tất cả."
+  "notes": "Khung Người chạy làm lại: Tổng chưa trả (đang chạy mới + đã chạy chưa TT, không tính hoãn), 4 mục Đang chạy mới / Đã chạy – chưa TT / Đã thanh toán / Hoãn, trả riêng hoặc trả chung 1 lần."
 }
