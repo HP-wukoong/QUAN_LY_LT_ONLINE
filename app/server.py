@@ -11,9 +11,9 @@ from urllib.parse import urlparse, parse_qs, unquote
 
 APP_NAME = "QUẢN LÝ HỌC ONLINE Ô TÔ"
 APP_ID = "hoc-online-oto"
-VERSION = "1.7.1"
+VERSION = "1.8"
 VERSION_DATE = "07/12/2026"
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 GITHUB_REPO = "HP-wukoong/QUAN_LY_LT_ONLINE"
 GITHUB_BRANCH = "main"
 MINE = "MINE"   # người chạy mặc định
@@ -242,6 +242,10 @@ MIGRATIONS = {
         "ALTER TABLE students ADD COLUMN treo_ngay TEXT DEFAULT ''",
         "ALTER TABLE students ADD COLUMN treo_ly_do TEXT DEFAULT ''",
     ],
+    6: [   # GV nhập mới trước đây bị mặc định "Thầy" (chữ hoa) -> đưa về "anh" như đã thống nhất
+        "UPDATE teachers SET xung_ho='anh' WHERE COALESCE(xung_ho,'') IN ('','Thầy')",
+        "UPDATE teachers SET xung_ho='chị' WHERE xung_ho='Cô'",
+    ],
 }
 
 def db():
@@ -365,7 +369,7 @@ def find_or_create_teacher(con, name):
     for r in con.execute("SELECT id,ten FROM teachers"):
         if strip_accents(r["ten"]) == k:
             return r["id"]
-    return con.execute("INSERT INTO teachers(ten,created_at) VALUES(?,?)", (name, now_s())).lastrowid
+    return con.execute("INSERT INTO teachers(ten,xung_ho,created_at) VALUES(?,'anh',?)", (name, now_s())).lastrowid
 
 def find_or_create_runner(con, name):
     name = upper(name)
@@ -847,7 +851,7 @@ def commit_ql(body):
                     if t["sdt"] and not r["sdt"]:
                         con.execute("UPDATE teachers SET sdt=? WHERE id=?", (t["sdt"], r["id"]))
                 else:
-                    con.execute("INSERT INTO teachers(ten,sdt,created_at) VALUES(?,?,?)", (t["ten"], t["sdt"], now_s()))
+                    con.execute("INSERT INTO teachers(ten,sdt,xung_ho,created_at) VALUES(?,?,'anh',?)", (t["ten"], t["sdt"], now_s()))
                     n_gv += 1
             imp = con.execute("INSERT INTO imports(ten_file,loai,so_dong,created_at,sha1) VALUES(?,?,?,?,?)",
                               (strip_upload_prefix(pv["filename"]), "ql", len(q["students"]), now_s(), pv["sha1"])).lastrowid
@@ -1097,6 +1101,8 @@ def stats(S, st):
             x["tong"] += 1
             x[{"CHUA": "chua", "DANG": "dang", "XONG": "xong"}[s["trang_thai"]]] += 1
             x["treo"] += 1 if s.get("treo") else 0
+            if s.get("treo"):
+                x[{"CHUA": "chua", "DANG": "dang", "XONG": "xong"}[s["trang_thai"]]] -= 1
             if s["phi_gv"]:
                 x["phi_ok"] += 1
                 x["tien_thu"] += s["phi_gv_tien"] or phi
@@ -1119,8 +1125,9 @@ def stats(S, st):
             x["toc_do"] = round(sum(x["toc"]) / len(x["toc"]), 1) if x["toc"] else None
             del x["toc"]
         return sorted(g.values(), key=lambda x: (-x["tong"], x["ten"]))
-    T = dict(tong=len(S), chua=sum(s["trang_thai"] == ST_CHUA for s in S), dang=sum(s["trang_thai"] == ST_DANG for s in S),
-             xong=sum(s["trang_thai"] == ST_XONG for s in S), phi_ok=sum(s["phi_gv"] for s in S),
+    T = dict(tong=len(S), chua=sum(s["trang_thai"] == ST_CHUA and not s.get("treo") for s in S),
+             dang=sum(s["trang_thai"] == ST_DANG and not s.get("treo") for s in S),
+             xong=sum(s["trang_thai"] == ST_XONG and not s.get("treo") for s in S), phi_ok=sum(s["phi_gv"] for s in S),
              tien_thu=sum((s["phi_gv_tien"] or phi) for s in S if s["phi_gv"]),
              tt_no=sum(1 for s in S if s["trang_thai"] == ST_XONG and s["nth_id"] and not s["nth_tt"] and s.get("nth_ten") != MINE and not s.get("treo")),
              tt_treo=sum(1 for s in S if s.get("treo") and s["nth_id"] and not s["nth_tt"] and s.get("nth_ten") != MINE),

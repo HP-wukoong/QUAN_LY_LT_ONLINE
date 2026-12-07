@@ -1,6 +1,16 @@
 LỊCH SỬ PHIÊN BẢN – QUẢN LÝ HỌC ONLINE Ô TÔ
 (Phiên bản đang chạy hiện ở góc trái trên cùng của tool.)
 
+v1.8 – 07/12/2026
+  * Rà soát toàn bộ tool, làm lại giao diện theo kiểu mới:
+    - 9 ô tổng quan có màu + biểu tượng, bấm vào mở đúng danh sách (đã kiểm tra khớp số 100%).
+    - Việc hôm nay bố cục lại: Cần xử lý | Cần nạp file + Dự kiến xong | Người chạy; các khung không còn kéo dài trống.
+    - "GV chưa đóng phí" và "Báo GV" dạng danh sách gọn, nút Gửi Zalo / Đóng hết không còn bị che; tiêu đề hiện tổng GV · HV · tiền.
+    - Thống kê: ô số liệu kiểu mới, thêm ô Đang treo; bảng không còn bị cắt tiêu đề.
+  * Sửa số liệu: HV treo được tách riêng, Đang học + Chưa học + Đã xong + Treo = Tổng (trước đây Thống kê đếm lệch 1).
+  * GV mới nhập mặc định xưng "anh" (trước là "Thầy"); dữ liệu cũ tự chuyển Thầy→anh, Cô→chị.
+  * Cảnh báo HV chưa đóng phí nhưng chưa gán GV (không có trong tin nhắn Zalo) – bấm để mở danh sách.
+
 v1.7.1 – 07/12/2026
   * Khung "Người chạy – trả tiền" thiết kế lại: mỗi người 1 thẻ, TỔNG CHƯA TRẢ = Đang chạy mới + Đã chạy chưa thanh toán
     (không tính Hoãn), kèm số tiền. 4 ô bấm được: ▶ Đang chạy mới · ⏳ Đã chạy – chưa TT · ✔ Đã thanh toán · ⏸ Hoãn.

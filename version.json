@@ -1,5 +1,5 @@
 {
-  "version": "1.7.1",
+  "version": "1.8",
   "date": "07/12/2026",
-  "notes": "Khung Người chạy làm lại: Tổng chưa trả (đang chạy mới + đã chạy chưa TT, không tính hoãn), 4 mục Đang chạy mới / Đã chạy – chưa TT / Đã thanh toán / Hoãn, trả riêng hoặc trả chung 1 lần."
+  "notes": "Rà soát toàn bộ: giao diện Việc hôm nay / Thống kê kiểu mới, số liệu đồng bộ (treo tách riêng), GV mặc định xưng 'anh', cảnh báo HV chưa gán GV."
 }

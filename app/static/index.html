@@ -21,18 +21,28 @@ nav .badge{background:#ffd166;color:#3a2a00;border-radius:9px;padding:0 6px;font
 #clock{font-size:12px;color:#cfe0f1;white-space:nowrap}
 main{padding:14px 14px 60px;max-width:1700px;margin:0 auto}
 .tab{display:none}.tab.on{display:block}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px;min-width:0}
-.card h2{font-size:15px;margin:0 0 10px;color:var(--pri);display:flex;gap:8px;align-items:center}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px;min-width:0;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.card h2{font-size:15px;margin:-2px -14px 10px;padding:0 14px 9px;color:var(--pri);display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #eef1f5}
 .card h2 .sub{font-weight:400;font-size:12px;color:var(--muted)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .grid{display:grid;gap:10px}
-.kpis{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
-.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
-.kpi:hover{border-color:var(--pri2)}
-.kpi .n{font-size:24px;font-weight:700}
-.kpi .l{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.3px}
-.kpi .s{font-size:12px;color:var(--muted)}
-.kpi.red .n{color:var(--bad)}
+.kpis{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+.kpi{--c:#94a3b8;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 12px 10px;cursor:pointer;position:relative;overflow:hidden;transition:transform .12s, box-shadow .12s}
+.kpi::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--c)}
+.kpi:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(16,24,40,.09);border-color:var(--c)}
+.kpi .n{font-size:26px;font-weight:800;line-height:1.15;color:var(--ink)}
+.kpi .l{color:#475467;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.3px;display:flex;gap:5px;align-items:center;min-height:28px;line-height:1.25}
+.kpi .l i{font-style:normal;width:22px;height:22px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c) 14%,#fff);font-size:12px;flex:none}
+.kpi .s{font-size:11.5px;color:var(--muted);line-height:1.3}
+.kpi.red .n{color:var(--c)}
+.kpi.zero{opacity:.7}
+.tq-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:14px}
+@media(max-width:1100px){.tq-grid{grid-template-columns:minmax(0,1fr)}}
+.gvrow{display:flex;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line)}
+.gvrow:last-child{border-bottom:0}
+.gvrow .who{flex:1;min-width:0}.gvrow .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gvrow .cnt{text-align:right;white-space:nowrap;font-size:13px}
+.gvrow .acts{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
 .btn{border:1px solid var(--line);background:#fff;padding:6px 11px;border-radius:7px;cursor:pointer;font:inherit;color:var(--ink);display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
 .btn:hover{border-color:var(--pri2)}
 .btn.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
@@ -46,7 +56,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #b9d3ee;border-color:v
 .muted{color:var(--muted)}.small{font-size:12px}
 table{border-collapse:separate;border-spacing:0;width:100%}
 .tbl{overflow:auto;max-height:calc(100vh - 230px);border:1px solid var(--line);border-radius:8px;background:#fff}
-.tbl th{position:sticky;top:0;background:#f7f9fc;z-index:3;font-size:11.5px;text-transform:uppercase;color:#475467;cursor:pointer;user-select:none}
+.tbl th{position:sticky;top:0;background:#f7f9fc;z-index:3;font-size:11px;text-transform:uppercase;color:#475467;cursor:pointer;user-select:none;white-space:normal;line-height:1.25}
 th,td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;white-space:nowrap}
 #tbl td.nm,#tbl th.nm{position:sticky;left:0;background:#fff;z-index:2;border-right:1px solid var(--line);max-width:210px;overflow:hidden;text-overflow:ellipsis}
 #tbl th.nm{z-index:4;background:#f7f9fc}
@@ -97,7 +107,7 @@ select.st.CHUA{background:var(--chip)}select.st.DANG{background:var(--warnbg);co
 .modal h3{margin:0 0 12px;color:var(--pri)}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#102a43;color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:60;max-width:90vw}
 #toast.err{background:var(--bad)}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 @media(max-width:1100px){.two,.three{grid-template-columns:minmax(0,1fr)}}
 pre.msg{white-space:pre-wrap;background:#f7f9fc;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:13px/1.45 "Segoe UI",system-ui,sans-serif;margin:6px 0;max-height:220px;overflow:auto}
@@ -196,26 +206,28 @@ tr.treo td{background:#f6f3ff}
 <!-- ============ VIỆC HÔM NAY ============ -->
 <section class="tab on" id="t-tq">
   <div class="grid kpis" id="kpis"></div>
-  <div class="three" style="margin-top:14px">
-    <div class="card">
-      <h2>📥 Cần nạp file khóa nào <span class="sub">HV đang học lâu chưa lọc / sắp xong</span></h2>
-      <div id="canLoc"></div>
-      <div class="drop" id="drop1" style="margin-top:10px;padding:14px"><b>Kéo thả file tiến độ vào đây</b><br><span class="muted small">C1-20.xlsx, BSTĐ-25.xlsx… (nhiều file cùng lúc được)</span></div>
-    </div>
+  <div class="tq-grid">
     <div class="card">
       <h2>⚠ Cần xử lý <span class="sub" id="remSub"></span></h2>
       <div class="row" id="remFilter" style="margin-bottom:6px"></div>
-      <div id="remList" style="max-height:470px;overflow:auto"></div>
+      <div id="remList" style="max-height:640px;overflow:auto"></div>
     </div>
-    <div class="card">
-      <h2>📅 Dự kiến xong 10 ngày tới</h2>
-      <div id="sapxong" style="max-height:520px;overflow:auto"></div>
+    <div>
+      <div class="card">
+        <h2>📥 Cần nạp file khóa nào <span class="sub">HV đang học lâu chưa lọc / sắp xong</span></h2>
+        <div id="canLoc"></div>
+        <div class="drop" id="drop1" style="margin-top:10px;padding:14px"><b>Kéo thả file tiến độ vào đây</b><br><span class="muted small">C1-20.xlsx, BSTĐ-25.xlsx… (nhiều file cùng lúc được)</span></div>
+      </div>
+      <div class="card">
+        <h2>📅 Dự kiến xong 10 ngày tới</h2>
+        <div id="sapxong" style="max-height:420px;overflow:auto"></div>
+      </div>
     </div>
+    <div class="card"><h2>🧾 Người chạy – trả tiền <span class="ti l" data-tip="TỔNG chưa trả = Đang chạy mới + Đã chạy chưa thanh toán (không tính Hoãn). Bấm 1 trong 4 ô để xem danh sách: ở 2 ô chưa trả, tích từng HV để trả riêng hoặc “Trả hết mục này”. Nút “Trả chung 1 lần” trả cả 2 mục chưa trả. Hoãn = HV nghỉ ngang (treo), học lại mới trả. MINE không tính."></span></h2><div id="traNth"></div></div>
   </div>
-  <div class="three">
+  <div class="two">
     <div class="card"><h2>📣 Báo GV: học viên đã chạy xong <span class="sub">📨 gửi Zalo → bấm Đã báo</span></h2><div id="baoGv"></div></div>
-    <div class="card"><h2>💰 GV chưa đóng phí <span class="sub">📨 soạn tin + ảnh gửi Zalo</span></h2><div id="phiGv"></div></div>
-    <div class="card"><h2>🧾 Người chạy – trả tiền <span class="sub">tổng quan từng người · trả riêng từng HV hoặc trả chung 1 lần</span><span class="ti l" data-tip="TỔNG chưa trả = Đang chạy mới + Đã chạy chưa thanh toán (không tính Hoãn). Bấm 1 trong 4 ô để xem danh sách: ở 2 ô chưa trả, tích từng HV để trả riêng hoặc “Trả hết mục này”. Nút “Trả chung 1 lần” trả cả 2 mục chưa trả. Hoãn = HV nghỉ ngang (treo), học lại mới trả. MINE không tính."></span></h2><div id="traNth"></div></div>
+    <div class="card"><h2>💰 GV chưa đóng phí <span class="sub" id="phiSub">📨 soạn tin + ảnh gửi Zalo</span></h2><div id="phiGv"></div></div>
   </div>
   <div class="card"><h2>⏸ Treo – học viên nghỉ ngang <span class="sub" id="treoSub">chờ học lại mới thu phí · không nằm trong các nhắc nhở khác</span><span class="ti" data-tip="Học viên đang học / đã chạy xong nhưng nghỉ ngang, chưa thu được phí. Tiền trả người chạy của HV này cũng treo theo, không tính vào “Chưa trả tiền người chạy”. Bấm nút ⏸ cạnh trạng thái (tab Học viên) để đưa vào đây. Khi học viên đi học lại, bấm “▶ Học lại” – có thể đổi khóa mới – rồi thu phí như bình thường."></span></h2><div id="treoList"></div></div>
 </section>
@@ -678,18 +690,18 @@ function renderOverview(){
   const noPhi = S.filter(s=>!s.phi_gv&&!s.treo).length, xongNoTT = S.filter(s=>s.trang_thai==="XONG"&&!s.nth_tt&&s.nth_id&&s.nth_ten!=="MINE"&&!s.treo).length, chuaBao = S.filter(s=>s.trang_thai==="XONG"&&!s.bao_gv&&!s.treo).length;
   const canLoc = S.filter(s=>s.can_loc).length, lech = S.filter(s=>!s.treo&&(s.lechxong||s.lech)).length;
   const T = REM.treo||[], tienTreo = T.reduce((a,x)=>a+x.tien,0);
-  const kp = [
-    ["Đang học", c("DANG"), "", ()=>goList({st:"DANG"})],
-    ["Chưa học", c("CHUA"), "", ()=>goList({st:"CHUA"})],
-    ["Đã học xong", c("XONG"), S.length? Math.round(c("XONG")*100/S.length)+"% tổng "+S.length:"", ()=>goList({st:"XONG"})],
-    ["Cần lọc lại", canLoc, "đang học, lâu chưa nạp file", ()=>goList({k2:"canloc", st:""}), canLoc],
-    ["Lệch / xong chưa đạt", lech, "cần kiểm tra", ()=>goList({k2:"lech", st:""}), lech],
-    ["GV chưa đóng phí", noPhi, money(noPhi*phi), ()=>goList({phi:"0", st:""}), noPhi],
-    ["Xong – chưa báo GV", chuaBao, "cần báo lại cho giáo viên", ()=>goList({k2:"chuabao", st:""}), chuaBao],
-    ["⏸ Đang treo", T.length, T.length? "nghỉ ngang · phí treo "+money(tienTreo):"nghỉ ngang", ()=>goList({k2:"treo", st:""})],
-    ["Xong – chưa trả người chạy", xongNoTT, (+SET.don_gia_nth? money(xongNoTT*SET.don_gia_nth):""), ()=>goList({st:"XONG",tt:"0"})],
+  const kp = [  // [nhãn, số, dòng phụ, bấm, cảnh báo, màu, biểu tượng]
+    ["Đang học", c("DANG"), "đang chạy online", ()=>goList({st:"DANG"}), 0, "#d97706", "▶"],
+    ["Chưa học", c("CHUA"), "mới nhập, chưa chạy", ()=>goList({st:"CHUA"}), 0, "#64748b", "○"],
+    ["Đã học xong", c("XONG"), S.length? Math.round(c("XONG")*100/S.length)+"% / tổng "+S.length+" HV":"", ()=>goList({st:"XONG"}), 0, "#16a34a", "✔"],
+    ["Cần lọc lại", canLoc, "lâu chưa nạp file", ()=>goList({k2:"canloc", st:""}), canLoc, "#ea580c", "📥"],
+    ["Lệch / chưa đạt", lech, "ghi xong nhưng chưa đạt", ()=>goList({k2:"lech", st:""}), lech, "#dc2626", "⚠"],
+    ["GV chưa đóng phí", noPhi, money(noPhi*phi), ()=>goList({phi:"0", st:""}), noPhi, "#dc2626", "💰"],
+    ["Chưa báo GV", chuaBao, "HV xong chưa báo", ()=>goList({k2:"chuabao", st:""}), chuaBao, "#2563eb", "📣"],
+    ["Chưa trả người chạy", xongNoTT, (+SET.don_gia_nth? money(xongNoTT*SET.don_gia_nth):"HV đã xong"), ()=>goList({st:"XONG",tt:"0"}), xongNoTT, "#0d9488", "🧾"],
+    ["Đang treo", T.length, T.length? "phí treo "+money(tienTreo):"nghỉ ngang", ()=>goList({k2:"treo", st:""}), 0, "#7c3aed", "⏸"],
   ];
-  $("#kpis").innerHTML = kp.map((k,i)=>`<div class="kpi ${k[4]?"red":""}" data-i="${i}"><div class="l">${k[0]}</div><div class="n">${k[1]}</div><div class="s">${esc(k[2])}</div></div>`).join("");
+  $("#kpis").innerHTML = kp.map((k,i)=>`<div class="kpi ${k[4]?"red":""} ${k[1]?"":"zero"}" data-i="${i}" style="--c:${k[5]}"><div class="l"><i>${k[6]}</i>${k[0]}</div><div class="n">${k[1]}</div><div class="s">${esc(k[2])}</div></div>`).join("");
   $$("#kpis .kpi").forEach(el=>el.onclick=()=>kp[+el.dataset.i][3]());
   const nthTreo = T.filter(x=>x.nth_treo).length, tienNthTreo = T.reduce((a,x)=>a+(x.tien_nth||0),0);
   $("#treoSub").textContent = T.length ? `${T.length} học viên · phí GV chưa thu ${money(tienTreo)}${nthTreo?` · tiền người chạy treo ${nthTreo} HV${tienNthTreo?" ("+money(tienNthTreo)+")":""}`:""} · chờ học lại mới thu/trả` : "chờ học lại mới thu phí · không nằm trong các nhắc nhở khác";
@@ -710,11 +722,16 @@ function renderOverview(){
   const sx = S.filter(s=>s.trang_thai==="DANG" && s.ngay_du_kien && s.ngay_du_kien<=d10).sort((a,b)=>a.ngay_du_kien.localeCompare(b.ngay_du_kien));
   $("#sapxong").innerHTML = sx.length ? sx.map(s=>`<div class="list-row" data-id="${s.id}"><span style="width:62px">${s.qua_du_kien?'<span class="tag t1">'+dm(s.ngay_du_kien)+'</span>':'<b>'+dm(s.ngay_du_kien)+'</b>'}</span><span class="grow">${esc(s.ho_ten)} <span class="small muted">${esc(s.khoa)}${s.nth_ten?" · "+esc(s.nth_ten):""}</span></span><span class="small">${hm(s.con_lai)}</span></div>`).join("") : `<div class="empty">Không có học viên dự kiến xong trong 10 ngày tới</div>`;
   $$("#sapxong .list-row").forEach(el=>el.onclick=()=>openDetail(+el.dataset.id));
-  $("#phiGv").innerHTML = REM.tin_gv.length ? `<div class="tbl" style="max-height:300px"><table><tbody>${REM.tin_gv.map((m,i)=>`<tr><td><b>${esc(m.gv)}</b><div class="small muted">${esc(m.sdt)}</div></td><td class="num">${m.so} HV<div class="small muted">${m.so_xong} đã xong</div></td><td class="num"><b>${(m.tien/1000).toLocaleString("vi-VN")}k</b></td><td><button class="btn sm" data-i="${i}" title="Soạn tin + ảnh nhắc phí gửi Zalo">📨 Gửi Zalo</button> <button class="btn sm" data-m="${i}" title="Đánh dấu GV đã đóng hết">✔ Đóng hết</button></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">🎉 Tất cả GV đã đóng phí</div>`;
+  const tienNo = REM.tin_gv.reduce((a,m)=>a+m.tien,0);
+  $("#phiSub").textContent = REM.tin_gv.length ? `${REM.tin_gv.length} GV · ${REM.tin_gv.reduce((a,m)=>a+m.so,0)} HV · ${money(tienNo)}` : "📨 soạn tin + ảnh gửi Zalo";
+  const noGv = S.filter(x=>!x.phi_gv && !x.treo && !x.gv_id);
+  if(noGv.length) $("#phiSub").innerHTML += ` · <a href="#" id="phiNoGv" style="color:var(--bad)">⚠ ${noGv.length} HV chưa đóng phí nhưng chưa gán GV</a>`;
+  if($("#phiNoGv")) $("#phiNoGv").onclick = e => { e.preventDefault(); goList({phi:"0", st:"", gv:"-"}); };
+  $("#phiGv").innerHTML = REM.tin_gv.length ? `<div style="max-height:340px;overflow:auto">${REM.tin_gv.map((m,i)=>`<div class="gvrow"><div class="who"><b>${esc(m.gv)}</b><span class="small muted">${esc(m.sdt)}</span></div><div class="cnt"><b>${m.so} HV</b><div class="small muted">${m.so_xong} đã xong</div></div><div class="cnt" style="min-width:92px"><b style="color:var(--bad)">${money(m.tien)}</b></div><div class="acts"><button class="btn sm" data-i="${i}" title="Soạn tin + ảnh nhắc phí gửi Zalo">📨 Gửi Zalo</button><button class="btn sm" data-m="${i}" title="Đánh dấu GV đã đóng hết">✔ Đóng hết</button></div></div>`).join("")}</div>` : `<div class="empty">🎉 Tất cả GV đã đóng phí</div>`;
   $$("#phiGv [data-i]").forEach(b=>b.onclick=()=>copyMsg(REM.tin_gv[+b.dataset.i]));
   $$("#phiGv [data-m]").forEach(b=>b.onclick=()=>markGvPaid(REM.tin_gv[+b.dataset.m]));
   const B = REM.bao_gv||[];
-  $("#baoGv").innerHTML = B.length ? `<div class="tbl" style="max-height:300px"><table><tbody>${B.map((m,i)=>`<tr><td><b>${esc(m.gv)}</b><div class="small muted">${esc(m.sdt)}</div></td><td class="num">${m.so} HV${m.so_no_phi?`<div class="small" style="color:var(--bad)">${m.so_no_phi} chưa đóng phí</div>`:""}</td><td><button class="btn sm" data-bi="${i}" title="Soạn tin + ảnh báo GV">📨 Gửi Zalo</button> <button class="btn sm ok" data-bm="${i}">✔ Đã báo</button></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">✔ Đã báo GV hết các HV đã xong</div>`;
+  $("#baoGv").innerHTML = B.length ? `<div style="max-height:340px;overflow:auto">${B.map((m,i)=>`<div class="gvrow"><div class="who"><b>${esc(m.gv)}</b><span class="small muted">${esc(m.sdt)}</span></div><div class="cnt"><b>${m.so} HV xong</b>${m.so_no_phi?`<div class="small" style="color:var(--bad)">${m.so_no_phi} chưa đóng phí</div>`:'<div class="small muted">đã đóng phí</div>'}</div><div class="acts"><button class="btn sm" data-bi="${i}" title="Soạn tin + ảnh báo GV">📨 Gửi Zalo</button><button class="btn sm ok" data-bm="${i}">✔ Đã báo</button></div></div>`).join("")}</div>` : `<div class="empty">✔ Đã báo GV hết các HV đã xong</div>`;
   $$("#baoGv [data-bi]").forEach(b=>b.onclick=()=>copyMsg(B[+b.dataset.bi]));
   $$("#baoGv [data-bm]").forEach(b=>b.onclick=async()=>{ const m = B[+b.dataset.bm]; if(await confirmBox(`Đánh dấu đã báo GV <b>${esc(m.gv)}</b> cho <b>${m.so}</b> học viên đã xong?`)) busy(b, async()=>{ await api("/api/students/update",{ids:m.ids,fields:{bao_gv:1},note:"đã báo GV"}); toast("Đã cập nhật"); await loadAll(); }); });
   renderTraNth();
@@ -912,7 +929,7 @@ function drawNotice(cv, text, o){
 }
 async function markGvPaid(m){ const ids = S.filter(s=>!s.phi_gv && s.gv_ten===m.gv).map(s=>s.id);
   if(await confirmBox(`Đánh dấu GV <b>${esc(m.gv)}</b> đã đóng phí cho <b>${ids.length}</b> học viên (${money(m.tien)})?`)) await safe(async()=>{ await api("/api/students/update",{ids,fields:{phi_gv:1},note:"đóng phí theo GV"}); toast("Đã cập nhật"); await loadAll(); if($("#t-tk").classList.contains("on")) loadStats(); }); }
-function goList(f){ resetFilters(f.st); if(f.phi) $("#fPhi").value=f.phi; if(f.tt) $("#fTt").value=f.tt; if(f.nth) $("#fNth").value=f.nth; if(f.k2) $("#fKhac").value=f.k2; if(f.khoa) $("#fKhoa").value=f.khoa; renderTable(); showTab("hv"); }
+function goList(f){ resetFilters(f.st); if(f.gv) $("#fGv").value=f.gv; if(f.phi) $("#fPhi").value=f.phi; if(f.tt) $("#fTt").value=f.tt; if(f.nth) $("#fNth").value=f.nth; if(f.k2) $("#fKhac").value=f.k2; if(f.khoa) $("#fKhoa").value=f.khoa; renderTable(); showTab("hv"); }
 
 // ---------------- nạp file
 function setupDrop(el){
@@ -1008,8 +1025,8 @@ async function loadImports(){
 // ---------------- thống kê
 async function loadStats(){
   const T = await safe(()=>api("/api/stats")); if(!T) return; const t = T.tong;
-  $("#tkKpi").innerHTML = [["Tổng HV",t.tong],["Đã xong",t.xong],["Đang học",t.dang],["Chưa học",t.chua],["GV đã đóng phí",t.phi_ok,money(t.tien_thu)],["GV chưa đóng",t.phi_no,money(t.tien_no)],["⏸ Phí đang treo",t.phi_treo,money(t.tien_treo)+(t.treo?" · "+t.treo+" HV treo":"")],["Xong – chưa trả người chạy",t.tt_no,t.don_gia_nth?money(t.tien_tra_no):""]]
-    .map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="n">${k[1]}</div><div class="s">${k[2]||""}</div></div>`).join("");
+  $("#tkKpi").innerHTML = [["Tổng HV",t.tong,"","#1f4e78","👥"],["Đang học",t.dang,"","#d97706","▶"],["Chưa học",t.chua,"","#64748b","○"],["Đã xong",t.xong,t.tong?Math.round(t.xong*100/t.tong)+"% tổng":"","#16a34a","✔"],["Đang treo",t.treo,"phí treo "+money(t.tien_treo),"#7c3aed","⏸"],["GV đã đóng phí",t.phi_ok,money(t.tien_thu),"#16a34a","💵"],["GV chưa đóng",t.phi_no,money(t.tien_no),"#dc2626","💰"],["Chưa trả người chạy",t.tt_no,t.don_gia_nth?money(t.tien_tra_no):"HV đã xong","#0d9488","🧾"]]
+    .map(k=>`<div class="kpi" style="--c:${k[3]};cursor:default"><div class="l"><i>${k[4]}</i>${k[0]}</div><div class="n">${k[1]}</div><div class="s">${k[2]||""}</div></div>`).join("");
   const tb = (L, cols) => `<div class="tbl" style="max-height:50vh"><table><thead><tr>${cols.map(c=>`<th class="${c[2]||""}">${c[0]}</th>`).join("")}</tr></thead><tbody>${L.map(x=>`<tr>${cols.map(c=>`<td class="${c[2]||""}">${c[3]?c[3](x):esc(x[c[1]])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   const prog = x => `${x.tong?Math.round(x.xong*100/x.tong):0}%`;
   $("#tkGv").innerHTML = tb(T.gv, [["Giáo viên","ten"],["Tổng","tong","num"],["Xong","xong","num"],["Đang","dang","num"],["Chưa","chua","num"],["Đã đóng","phi_ok","num"],["Chưa đóng","phi_no","num",x=>x.phi_no?`<b style="color:var(--bad)">${x.phi_no}</b>`:"0"],["Tiền chưa đóng","tien_no","num",x=>x.tien_no?money(x.tien_no):""]]);
